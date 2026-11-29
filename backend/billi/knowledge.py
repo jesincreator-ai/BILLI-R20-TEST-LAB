@@ -89,8 +89,19 @@ class KnowledgeStore:
             count += 1
         return count
 
+    @staticmethod
+    def _fts_query(query: str) -> str:
+        """Build a safe AND query from user text for SQLite FTS5 MATCH."""
+        tokens = [token.strip('"') for token in query.split() if token.strip('"')]
+        if not tokens:
+            return ""
+        return " AND ".join('"' + token.replace('"', '""') + '"' for token in tokens)
+
     def search(self, query: str, language: str | None = None, limit: int = 6) -> list[dict]:
         if not query.strip():
+            return []
+        query = self._fts_query(query)
+        if not query:
             return []
         if limit < 1:
             raise ValueError("limit must be positive")
