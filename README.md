@@ -25,3 +25,5 @@ Hosted persistence is not claimed. Vercel filesystems are ephemeral; configure a
 - Never commit .env files, OAuth credentials, API keys, or admin tokens.
 
 - Multilingual response composition: deterministic English/Tamil/Sinhala phrases with script detection; no LLM translation claim.
+
+- Multilingual retrieval: chat now reuses the selected/detected language for local FTS5 search; user text is tokenized before SQLite MATCH to avoid syntax failures.
