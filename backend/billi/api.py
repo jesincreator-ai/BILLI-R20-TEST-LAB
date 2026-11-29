@@ -171,12 +171,6 @@ def chat(payload: ChatRequest, authorization: str | None = Header(default=None))
     intent = classify(payload.message)
     hits: list[dict] = []
     memory_result = {"status": "not_requested"}
-    if owner_ok(authorization) and knowledge_db_path():
-        store = open_knowledge_store()
-        try:
-            hits = store.search(payload.message, "en", 4)
-        finally:
-            store.close()
     if payload.remember_key and payload.remember_value:
         if not payload.memory_consent:
             memory_result = {"status": "not_stored", "reason": "explicit_consent_required"}
@@ -192,5 +186,11 @@ def chat(payload: ChatRequest, authorization: str | None = Header(default=None))
         response_language = choose_language(payload.response_language, payload.message)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    if owner_ok(authorization) and knowledge_db_path():
+        store = open_knowledge_store()
+        try:
+            hits = store.search(payload.message, response_language, 4)
+        finally:
+            store.close()
     response_text = RESPONSES[intent.name][response_language]
     return ChatResponse(intent=intent.name, confidence=intent.confidence, response=response_text, provider="demo-router+local-retrieval" if hits else "demo-router", knowledge=hits, memory=memory_result)
