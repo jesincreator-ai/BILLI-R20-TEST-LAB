@@ -54,6 +54,19 @@ class ApiIntegrationTests(unittest.TestCase):
             self.assertEqual(result["results"][0]["doc_id"], "en-1")
             self.assertEqual(result["source"], "local_sqlite_fts5")
 
+    def test_chat_search_uses_selected_language(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            os.environ["BILLI_ADMIN_TOKEN"] = "secret"
+            os.environ["BILLI_KNOWLEDGE_DB"] = os.path.join(tmp, "knowledge.db")
+            from billi.knowledge import KnowledgeDocument, KnowledgeStore
+
+            store = KnowledgeStore(os.environ["BILLI_KNOWLEDGE_DB"])
+            store.upsert(KnowledgeDocument("ta-1", "வாழ்த்து", "வணக்கம் BILLI", "ta"))
+            store.close()
+            result = chat(ChatRequest(message="வணக்கம்", response_language="ta"), "Bearer secret")
+            self.assertEqual(result.knowledge[0]["doc_id"], "ta-1")
+            self.assertEqual(result.knowledge[0]["language"], "ta")
+
 
 if __name__ == "__main__":
     unittest.main()
