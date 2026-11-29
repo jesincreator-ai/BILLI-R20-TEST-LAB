@@ -19,6 +19,7 @@
 - [x] Wire FTS5 store into authenticated knowledge/search API
 - [x] Chat-to-memory orchestration with explicit consent
 - [x] Full multilingual response composition (deterministic local phrases; provider-free)
+- [x] Language-aware chat retrieval with safe FTS5 query handling
 - [ ] Reference-matched 3D robot model and face animation
 - [ ] Persistent cloud storage integration
 - [ ] Google Drive OAuth and private sync
