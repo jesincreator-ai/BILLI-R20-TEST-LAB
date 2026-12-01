@@ -27,3 +27,5 @@ Hosted persistence is not claimed. Vercel filesystems are ephemeral; configure a
 - Multilingual response composition: deterministic English/Tamil/Sinhala phrases with script detection; no LLM translation claim.
 
 - Multilingual retrieval: chat now reuses the selected/detected language for local FTS5 search; user text is tokenized before SQLite MATCH to avoid syntax failures.
+
+- Face animation foundation: browser-loaded renderer-agnostic state engine validates CALM/RUGGED modes, expressions, blink and intensity tokens; this is not yet a 3D renderer and uses no fabricated reference asset.
