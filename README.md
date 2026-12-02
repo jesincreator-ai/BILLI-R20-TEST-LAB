@@ -29,3 +29,6 @@ Hosted persistence is not claimed. Vercel filesystems are ephemeral; configure a
 - Multilingual retrieval: chat now reuses the selected/detected language for local FTS5 search; user text is tokenized before SQLite MATCH to avoid syntax failures.
 
 - Face animation foundation: browser-loaded renderer-agnostic state engine validates CALM/RUGGED modes, expressions, blink and intensity tokens; this is not yet a 3D renderer and uses no fabricated reference asset.
+
+
+- Face timing helpers: deterministic FPS/duration frame progression with reduced-motion support and browser smoke assertions; still not a 3D renderer.
