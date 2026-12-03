@@ -32,3 +32,5 @@ Hosted persistence is not claimed. Vercel filesystems are ephemeral; configure a
 
 
 - Face timing helpers: deterministic FPS/duration frame progression with reduced-motion support and browser smoke assertions; still not a 3D renderer.
+
+- Face asset/config boundary: added a provider-free asset schema and renderer adapter contract. No real reference asset or 3D renderer is claimed.
