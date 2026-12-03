@@ -40,6 +40,36 @@
     const next=current+1;
     return cfg.loop ? next%total : Math.min(next,total-1);
   }
+  const DEFAULT_ASSET_CONFIG = Object.freeze({
+    renderer:"css-preview",
+    referenceAsset:null,
+    calm:{accent:"cyan", eyeShape:"soft", mouthStyle:"rounded"},
+    rugged:{accent:"red", eyeShape:"angular", mouthStyle:"sharp"}
+  });
+  function createAssetConfig(input){
+    const src=input||{};
+    const modeConfig=(mode)=>Object.assign({}, DEFAULT_ASSET_CONFIG[mode], src[mode]||{});
+    return {
+      renderer: typeof src.renderer==="string" && src.renderer.trim() ? src.renderer.trim() : DEFAULT_ASSET_CONFIG.renderer,
+      referenceAsset: typeof src.referenceAsset==="string" && src.referenceAsset.trim() ? src.referenceAsset.trim() : null,
+      calm: modeConfig("calm"),
+      rugged: modeConfig("rugged")
+    };
+  }
+  function createRendererAdapter(renderer, assetConfig){
+    const cfg=createAssetConfig(assetConfig);
+    const impl=renderer && typeof renderer.apply==="function" ? renderer : null;
+    return Object.freeze({
+      renderer: cfg.renderer,
+      hasReferenceAsset: Boolean(cfg.referenceAsset),
+      apply(state, frame){
+        const safe=createState(state);
+        if(!impl) return {state:safe, frame:Number.isFinite(frame)?Math.max(0,Math.floor(frame)):0, applied:false};
+        impl.apply(safe, frame, cfg);
+        return {state:safe, frame:Number.isFinite(frame)?Math.max(0,Math.floor(frame)):0, applied:true};
+      }
+    });
+  }
   function toCssTokens(state){
     const s=createState(state);
     return {
@@ -49,5 +79,5 @@
       "--face-intensity": String(s.intensity)
     };
   }
-  global.BilliFaceEngine = Object.freeze({MODES, EXPRESSIONS, createState, transition, createAnimationConfig, nextFrame, toCssTokens});
+  global.BilliFaceEngine = Object.freeze({MODES, EXPRESSIONS, createState, transition, createAnimationConfig, nextFrame, createAssetConfig, createRendererAdapter, toCssTokens});
 })(window);
