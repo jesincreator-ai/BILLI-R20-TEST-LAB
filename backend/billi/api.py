@@ -194,3 +194,27 @@ def chat(payload: ChatRequest, authorization: str | None = Header(default=None))
             store.close()
     response_text = RESPONSES[intent.name][response_language]
     return ChatResponse(intent=intent.name, confidence=intent.confidence, response=response_text, provider="demo-router+local-retrieval" if hits else "demo-router", knowledge=hits, memory=memory_result)
+
+
+class HardwareCommandRequest(BaseModel):
+    commands: list[dict[str, object]] = Field(min_length=1, max_length=32)
+
+
+@app.post("/api/hardware/simulate")
+def hardware_simulate(payload: HardwareCommandRequest):
+    from .hardware import simulate, validate_commands
+    try:
+        commands = validate_commands(payload.commands)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return simulate(commands)
+
+
+@app.post("/api/hardware/export/micropython")
+def hardware_export_micropython(payload: HardwareCommandRequest):
+    from .hardware import export_micropython, validate_commands
+    try:
+        commands = validate_commands(payload.commands)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return Response(content=export_micropython(commands), media_type="text/plain; charset=utf-8")
