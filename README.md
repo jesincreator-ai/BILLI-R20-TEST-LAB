@@ -37,3 +37,6 @@ Hosted persistence is not claimed. Vercel filesystems are ephemeral; configure a
 
 
 - Hardware contract: provider-free simulator endpoint and deterministic ESP32 MicroPython command export are implemented; no physical device connection is claimed and no credentials are embedded.
+
+
+- Hardware simulator state model: deterministic face/servo/sensor/speech state is now replayable through a provider-free adapter boundary; MicroPython remains export-only and disconnected.
