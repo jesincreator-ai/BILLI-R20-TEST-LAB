@@ -4,9 +4,9 @@ This module is provider-free and does not claim a physical device is connected.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import json
-from typing import Any
+from typing import Any, Protocol
 
 
 SUPPORTED_ACTIONS = frozenset({"face", "servo", "sensor_read", "speak"})
@@ -24,6 +24,48 @@ class HardwareCommand:
             raise ValueError("payload must be an object")
 
 
+@dataclass
+class SimulatorState:
+    face: dict[str, Any] = field(default_factory=dict)
+    servos: dict[str, Any] = field(default_factory=dict)
+    sensors: dict[str, Any] = field(default_factory=dict)
+    speech: list[str] = field(default_factory=list)
+    applied_count: int = 0
+
+
+class CommandAdapter(Protocol):
+    def apply(self, command: HardwareCommand, state: SimulatorState) -> dict[str, Any]:
+        ...
+
+
+class SimulatorAdapter:
+    """Deterministic, disconnected simulator adapter."""
+
+    def apply(self, command: HardwareCommand, state: SimulatorState) -> dict[str, Any]:
+        if command.action == "face":
+            state.face = dict(command.payload)
+        elif command.action == "servo":
+            channel = str(command.payload.get("channel", "default"))
+            state.servos[channel] = dict(command.payload)
+        elif command.action == "sensor_read":
+            sensor = str(command.payload.get("sensor", "unknown"))
+            state.sensors[sensor] = dict(command.payload)
+        elif command.action == "speak":
+            text = str(command.payload.get("text", ""))
+            state.speech.append(text)
+        state.applied_count += 1
+        return {"action": command.action, "payload": command.payload}
+
+
+class MicroPythonAdapter:
+    """Export-only boundary for a future serial/firmware transport."""
+
+    connected = False
+
+    def apply(self, command: HardwareCommand, state: SimulatorState) -> dict[str, Any]:
+        raise RuntimeError("MicroPython transport is not connected; export commands instead")
+
+
 def validate_commands(commands: list[dict[str, Any]]) -> list[HardwareCommand]:
     result: list[HardwareCommand] = []
     for item in commands:
@@ -34,10 +76,20 @@ def validate_commands(commands: list[dict[str, Any]]) -> list[HardwareCommand]:
 
 
 def simulate(commands: list[HardwareCommand]) -> dict[str, Any]:
+    state = SimulatorState()
+    adapter = SimulatorAdapter()
+    applied = [adapter.apply(command, state) for command in commands]
     return {
         "device": "billi-r20-simulator",
         "connected": False,
-        "applied": [{"action": command.action, "payload": command.payload} for command in commands],
+        "applied": applied,
+        "state": {
+            "face": state.face,
+            "servos": state.servos,
+            "sensors": state.sensors,
+            "speech": state.speech,
+            "applied_count": state.applied_count,
+        },
         "note": "simulation_only",
     }
 
