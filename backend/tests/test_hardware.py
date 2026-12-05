@@ -1,11 +1,26 @@
-from billi.hardware import export_micropython, simulate, validate_commands
+from billi.hardware import (
+    MicroPythonAdapter,
+    SimulatorState,
+    export_micropython,
+    simulate,
+    validate_commands,
+)
 
 
 def test_simulator_is_truthful_and_deterministic():
-    commands = validate_commands([{"action": "face", "payload": {"expression": "LISTENING"}}])
+    commands = validate_commands(
+        [
+            {"action": "face", "payload": {"expression": "LISTENING"}},
+            {"action": "servo", "payload": {"channel": 1, "angle": 90}},
+            {"action": "speak", "payload": {"text": "hello"}},
+        ]
+    )
     result = simulate(commands)
     assert result["connected"] is False
-    assert result["applied"][0]["payload"]["expression"] == "LISTENING"
+    assert result["state"]["face"]["expression"] == "LISTENING"
+    assert result["state"]["servos"]["1"]["angle"] == 90
+    assert result["state"]["speech"] == ["hello"]
+    assert result["state"]["applied_count"] == 3
 
 
 def test_micropython_export_has_no_credentials():
@@ -23,3 +38,16 @@ def test_invalid_action_is_rejected():
         assert "unsupported" in str(exc)
     else:
         raise AssertionError("invalid action accepted")
+
+
+def test_micropython_adapter_refuses_unconnected_apply():
+    adapter = MicroPythonAdapter()
+    try:
+        adapter.apply(
+            type("Command", (), {"action": "face", "payload": {}})(),
+            SimulatorState(),
+        )
+    except RuntimeError as exc:
+        assert "not connected" in str(exc)
+    else:
+        raise AssertionError("unconnected adapter accepted command")
