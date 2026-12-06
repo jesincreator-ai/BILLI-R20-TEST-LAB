@@ -23,7 +23,7 @@
 - [~] Reference-matched face animation foundation (validated state/timing engine plus asset-config and renderer-adapter boundary; 3D renderer/reference asset still pending)
 - [ ] Persistent cloud storage integration
 - [ ] Google Drive OAuth and private sync
-- [~] ESP32 export validation and physical firmware integration (command schema, deterministic simulator state model, and credential-free MicroPython export implemented; serial transport and physical validation pending)
+- [~] ESP32 export validation and physical firmware integration (command schema, deterministic simulator state model, replay timeline endpoint, and credential-free MicroPython export implemented; serial transport and physical validation pending)
 
 ## Safety / status rules
 
