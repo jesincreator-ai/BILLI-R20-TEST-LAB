@@ -75,6 +75,33 @@ def validate_commands(commands: list[dict[str, Any]]) -> list[HardwareCommand]:
     return result
 
 
+def _state_snapshot(state: SimulatorState) -> dict[str, Any]:
+    return {
+        "face": dict(state.face),
+        "servos": {key: dict(value) for key, value in state.servos.items()},
+        "sensors": {key: dict(value) for key, value in state.sensors.items()},
+        "speech": list(state.speech),
+        "applied_count": state.applied_count,
+    }
+
+
+def replay(commands: list[HardwareCommand]) -> dict[str, Any]:
+    """Replay commands and return a deterministic timeline for browser/CI use."""
+    state = SimulatorState()
+    adapter = SimulatorAdapter()
+    timeline: list[dict[str, Any]] = []
+    for index, command in enumerate(commands):
+        applied = adapter.apply(command, state)
+        timeline.append({"index": index, "applied": applied, "state": _state_snapshot(state)})
+    return {
+        "device": "billi-r20-simulator",
+        "connected": False,
+        "timeline": timeline,
+        "final_state": _state_snapshot(state),
+        "note": "simulation_only",
+    }
+
+
 def simulate(commands: list[HardwareCommand]) -> dict[str, Any]:
     state = SimulatorState()
     adapter = SimulatorAdapter()
