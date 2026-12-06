@@ -40,3 +40,5 @@ Hosted persistence is not claimed. Vercel filesystems are ephemeral; configure a
 
 
 - Hardware simulator state model: deterministic face/servo/sensor/speech state is now replayable through a provider-free adapter boundary; MicroPython remains export-only and disconnected.
+
+- Hardware replay: added a deterministic `/api/hardware/replay` timeline endpoint for browser/CI command playback; it remains simulation-only and does not connect to ESP32 hardware.
