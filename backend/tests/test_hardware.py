@@ -1,7 +1,7 @@
 from billi.hardware import (
     MicroPythonAdapter,
     SimulatorState,
-    export_micropython,
+    export_micropython,\n    replay,
     simulate,
     validate_commands,
 )
@@ -51,3 +51,15 @@ def test_micropython_adapter_refuses_unconnected_apply():
         assert "not connected" in str(exc)
     else:
         raise AssertionError("unconnected adapter accepted command")
+
+
+def test_replay_returns_deterministic_timeline():
+    commands = validate_commands([
+        {"action": "face", "payload": {"expression": "THINKING"}},
+        {"action": "speak", "payload": {"text": "vanakkam"}},
+    ])
+    result = replay(commands)
+    assert result["connected"] is False
+    assert [item["index"] for item in result["timeline"]] == [0, 1]
+    assert result["timeline"][0]["state"]["face"]["expression"] == "THINKING"
+    assert result["final_state"]["speech"] == ["vanakkam"]
