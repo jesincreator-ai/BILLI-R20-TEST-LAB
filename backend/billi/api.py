@@ -210,6 +210,16 @@ def hardware_simulate(payload: HardwareCommandRequest):
     return simulate(commands)
 
 
+@app.post("/api/hardware/replay")
+def hardware_replay(payload: HardwareCommandRequest):
+    from .hardware import replay, validate_commands
+    try:
+        commands = validate_commands(payload.commands)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return replay(commands)
+
+
 @app.post("/api/hardware/export/micropython")
 def hardware_export_micropython(payload: HardwareCommandRequest):
     from .hardware import export_micropython, validate_commands
