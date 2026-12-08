@@ -87,6 +87,7 @@ def open_memory_store() -> MemoryStore:
     path = memory_db_path()
     if not path:
         raise HTTPException(status_code=503, detail="Local memory is not configured. Set BILLI_MEMORY_DB.")
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
     return MemoryStore(path)
 
 
@@ -200,6 +201,10 @@ class HardwareCommandRequest(BaseModel):
     commands: list[dict[str, object]] = Field(min_length=1, max_length=32)
 
 
+class HardwareEnvelopeRequest(BaseModel):
+    envelope: dict[str, object]
+
+
 @app.post("/api/hardware/simulate")
 def hardware_simulate(payload: HardwareCommandRequest):
     from .hardware import simulate, validate_commands
@@ -215,6 +220,17 @@ def hardware_replay(payload: HardwareCommandRequest):
     from .hardware import replay, validate_commands
     try:
         commands = validate_commands(payload.commands)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return replay(commands)
+
+
+@app.post("/api/hardware/replay-envelope")
+def hardware_replay_envelope(payload: HardwareEnvelopeRequest):
+    from .hardware import replay
+    from .transport import validate_envelope
+    try:
+        commands = validate_envelope(payload.envelope)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     return replay(commands)
