@@ -29,3 +29,30 @@ def test_envelope_replay_rejects_tampering():
     response = client.post("/api/hardware/replay-envelope", json={"envelope": envelope})
     assert response.status_code == 400
     assert "checksum" in response.json()["detail"]
+
+
+def test_envelope_replay_rejects_too_many_commands():
+    commands = [{"action": "speak", "payload": {"text": str(index)}} for index in range(33)]
+    response = client.post("/api/hardware/replay-envelope", json={
+        "envelope": {
+            "version": 1,
+            "kind": "billi-r20.hardware.commands",
+            "payload": {
+                "device": "billi-r20",
+                "commands": commands,
+            },
+            "checksum": "invalid",
+        }
+    })
+    assert response.status_code == 400
+    assert "at most 32" in response.json()["detail"]
+
+
+def test_envelope_replay_rejects_oversized_payload():
+    envelope = build_envelope(validate_commands([
+        {"action": "speak", "payload": {"text": "x" * 4000}},
+    ]))
+    envelope["payload"]["commands"][0]["payload"]["text"] = "x" * 65500
+    response = client.post("/api/hardware/replay-envelope", json={"envelope": envelope})
+    assert response.status_code == 400
+    assert "exceeds" in response.json()["detail"]
