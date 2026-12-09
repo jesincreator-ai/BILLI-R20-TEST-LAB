@@ -202,7 +202,7 @@ class HardwareCommandRequest(BaseModel):
 
 
 class HardwareEnvelopeRequest(BaseModel):
-    envelope: dict[str, object]
+    envelope: dict[str, object] = Field(max_length=64)
 
 
 @app.post("/api/hardware/simulate")
