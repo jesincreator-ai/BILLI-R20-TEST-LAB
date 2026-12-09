@@ -47,3 +47,5 @@ Hosted persistence is not claimed. Vercel filesystems are ephemeral; configure a
 
 
 - Hardware envelope replay: added a validated `/api/hardware/replay-envelope` path that reuses the deterministic simulator timeline after version/checksum validation; still simulation-only.
+
+- Bounded transport envelopes: replay requests now reject more than 32 commands or canonical payloads larger than 64 KiB before simulation, preventing unbounded replay work. These are resource limits, not authentication or encryption.
