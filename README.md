@@ -30,14 +30,11 @@ Hosted persistence is not claimed. Vercel filesystems are ephemeral; configure a
 
 - Face animation foundation: browser-loaded renderer-agnostic state engine validates CALM/RUGGED modes, expressions, blink and intensity tokens; this is not yet a 3D renderer and uses no fabricated reference asset.
 
-
 - Face timing helpers: deterministic FPS/duration frame progression with reduced-motion support and browser smoke assertions; still not a 3D renderer.
 
 - Face asset/config boundary: added a provider-free asset schema and renderer adapter contract. No real reference asset or 3D renderer is claimed.
 
-
 - Hardware contract: provider-free simulator endpoint and deterministic ESP32 MicroPython command export are implemented; no physical device connection is claimed and no credentials are embedded.
-
 
 - Hardware simulator state model: deterministic face/servo/sensor/speech state is now replayable through a provider-free adapter boundary; MicroPython remains export-only and disconnected.
 
@@ -45,7 +42,9 @@ Hosted persistence is not claimed. Vercel filesystems are ephemeral; configure a
 
 - Hardware transport envelope: added `backend/billi/transport.py` with versioned canonical JSON + SHA-256 checksum validation. It is an integrity contract only; no serial/network transport or firmware execution is claimed.
 
-
 - Hardware envelope replay: added a validated `/api/hardware/replay-envelope` path that reuses the deterministic simulator timeline after version/checksum validation; still simulation-only.
 
 - Bounded transport envelopes: replay requests now reject more than 32 commands or canonical payloads larger than 64 KiB before simulation, preventing unbounded replay work. These are resource limits, not authentication or encryption.
+
+- Offline envelope files: added deterministic UTF-8 JSON export/import helpers with schema-version, checksum, size, and command validation. Import validates only; it never executes hardware commands.
+
