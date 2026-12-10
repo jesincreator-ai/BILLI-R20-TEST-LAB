@@ -64,3 +64,21 @@ def validate_envelope(envelope: dict[str, Any]) -> list[HardwareCommand]:
     if len(raw_commands) > MAX_COMMANDS:
         raise ValueError(f"envelope supports at most {MAX_COMMANDS} commands")
     return validate_commands(raw_commands)
+
+
+def export_envelope(commands: list[HardwareCommand]) -> str:
+    """Return a stable UTF-8 JSON document for offline file transport."""
+    return _canonical(build_envelope(commands)) + "\n"
+
+
+def import_envelope(document: str) -> list[HardwareCommand]:
+    """Parse and validate an offline envelope document without executing it."""
+    if not isinstance(document, str) or not document.strip():
+        raise ValueError("envelope document must be non-empty text")
+    if len(document.encode("utf-8")) > MAX_ENVELOPE_BYTES:
+        raise ValueError(f"envelope document exceeds {MAX_ENVELOPE_BYTES} bytes")
+    try:
+        envelope = json.loads(document)
+    except json.JSONDecodeError as exc:
+        raise ValueError("envelope document is not valid JSON") from exc
+    return validate_envelope(envelope)
