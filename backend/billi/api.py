@@ -205,6 +205,10 @@ class HardwareEnvelopeRequest(BaseModel):
     envelope: dict[str, object] = Field(max_length=64)
 
 
+class HardwareEnvelopeTextRequest(BaseModel):
+    document: str = Field(min_length=1, max_length=64 * 1024)
+
+
 @app.post("/api/hardware/simulate")
 def hardware_simulate(payload: HardwareCommandRequest):
     from .hardware import simulate, validate_commands
@@ -244,3 +248,12 @@ def hardware_export_micropython(payload: HardwareCommandRequest):
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     return Response(content=export_micropython(commands), media_type="text/plain; charset=utf-8")
+
+
+@app.post("/api/hardware/replay-envelope-text")
+def hardware_replay_envelope_text(payload: HardwareEnvelopeTextRequest):
+    from .transport import replay_envelope
+    try:
+        return replay_envelope(payload.document)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
