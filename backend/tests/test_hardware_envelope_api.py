@@ -56,3 +56,20 @@ def test_envelope_replay_rejects_oversized_payload():
     response = client.post("/api/hardware/replay-envelope", json={"envelope": envelope})
     assert response.status_code == 400
     assert "exceeds" in response.json()["detail"]
+
+
+def test_offline_text_replay_endpoint_returns_simulation_only():
+    from billi.transport import export_envelope
+    document = export_envelope(validate_commands([
+        {"action": "speak", "payload": {"text": "offline"}},
+    ]))
+    response = client.post("/api/hardware/replay-envelope-text", json={"document": document})
+    assert response.status_code == 200
+    assert response.json()["connected"] is False
+    assert response.json()["final_state"]["speech"] == ["offline"]
+
+
+def test_offline_text_replay_endpoint_rejects_invalid_document():
+    response = client.post("/api/hardware/replay-envelope-text", json={"document": "{not-json"})
+    assert response.status_code == 400
+    assert "valid JSON" in response.json()["detail"]
