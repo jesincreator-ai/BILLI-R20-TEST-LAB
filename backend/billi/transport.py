@@ -8,7 +8,7 @@ import hashlib
 import json
 from typing import Any
 
-from .hardware import HardwareCommand, validate_commands
+from .hardware import HardwareCommand, replay, validate_commands
 
 ENVELOPE_VERSION = 1
 ENVELOPE_KIND = "billi-r20.hardware.commands"
@@ -82,3 +82,8 @@ def import_envelope(document: str) -> list[HardwareCommand]:
     except json.JSONDecodeError as exc:
         raise ValueError("envelope document is not valid JSON") from exc
     return validate_envelope(envelope)
+
+
+def replay_envelope(document: str) -> dict[str, Any]:
+    """Validate an offline envelope, then replay it in the disconnected simulator."""
+    return replay(import_envelope(document))
