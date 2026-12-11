@@ -48,3 +48,5 @@ Hosted persistence is not claimed. Vercel filesystems are ephemeral; configure a
 
 - Offline envelope files: added deterministic UTF-8 JSON export/import helpers with schema-version, checksum, size, and command validation. Import validates only; it never executes hardware commands.
 
+- Offline replay helper: `replay_envelope()` validates an exported envelope before feeding it into the disconnected simulator; `/api/hardware/replay-envelope-text` accepts offline JSON text only and never opens transport.
+
