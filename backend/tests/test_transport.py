@@ -41,3 +41,16 @@ def test_offline_import_rejects_invalid_json():
         assert "valid JSON" in str(exc)
     else:
         raise AssertionError("invalid JSON accepted")
+
+
+def test_offline_replay_helper_rejects_tampered_document_before_simulation():
+    from billi.transport import replay_envelope
+    commands = validate_commands([{"action": "speak", "payload": {"text": "hello"}}])
+    document = export_envelope(commands)
+    tampered = document.replace("hello", "tampered")
+    try:
+        replay_envelope(tampered)
+    except ValueError as exc:
+        assert "checksum" in str(exc)
+    else:
+        raise AssertionError("tampered document reached simulation")
