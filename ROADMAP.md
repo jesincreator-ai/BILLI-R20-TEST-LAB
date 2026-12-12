@@ -28,3 +28,6 @@
 ## Safety / status rules
 
 A demo intent response is not a full language model. An empty or unconfigured knowledge source must not be represented as connected. Hardware remains simulated until a physical ESP32 is connected and tested. Vercel filesystem data is ephemeral; use a persistent managed database before relying on hosted memory or knowledge writes. Private knowledge and memory endpoints require an explicit admin token and configured local database paths; writes and reads are blocked without explicit consent for memory.
+
+### Offline tooling
+- [x] File/stdin replay entrypoint with deterministic JSON output and exit categories (input, validation, runtime)
