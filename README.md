@@ -50,3 +50,5 @@ Hosted persistence is not claimed. Vercel filesystems are ephemeral; configure a
 
 - Offline replay helper: `replay_envelope()` validates an exported envelope before feeding it into the disconnected simulator; `/api/hardware/replay-envelope-text` accepts offline JSON text only and never opens transport.
 
+
+- Offline replay CLI: `python -m billi.replay_cli <file-or->` validates an envelope, replays the disconnected simulator, and uses deterministic exit categories; it never opens hardware transport.
