@@ -52,3 +52,5 @@ Hosted persistence is not claimed. Vercel filesystems are ephemeral; configure a
 
 
 - Offline replay CLI: `python -m billi.replay_cli <file-or->` validates an envelope, replays the disconnected simulator, and uses deterministic exit categories; it never opens hardware transport.
+
+- Offline replay example: `examples/billi-envelope.json` can be exercised with `PYTHONPATH=. python -m billi.replay_cli examples/billi-envelope.json --compact` or `sh scripts/smoke_replay_example.sh`; this is a simulator-only smoke path and does not claim CI or hardware execution.
