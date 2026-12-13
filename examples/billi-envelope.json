@@ -1,0 +1,1 @@
+{"checksum":"453a0737fa85963c5e5c86b4e672f3ccf7fe9467565062595fb0780684bcbfe9","kind":"billi-r20.hardware.commands","payload":{"commands":[{"action":"face","payload":{"expression":"neutral","intensity":0.5,"mode":"CALM"}},{"action":"speak","payload":{"text":"BILLI simulator ready"}}],"device":"billi-r20"},"version":1}
