@@ -31,3 +31,4 @@ A demo intent response is not a full language model. An empty or unconfigured kn
 
 ### Offline tooling
 - [x] File/stdin replay entrypoint with deterministic JSON output and exit categories (input, validation, runtime)
+- [x] Checked-in example envelope and dependency-free offline replay smoke command (simulation-only)
