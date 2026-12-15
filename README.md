@@ -56,3 +56,5 @@ Hosted persistence is not claimed. Vercel filesystems are ephemeral; configure a
 - Offline replay example: `examples/billi-envelope.json` can be exercised with `PYTHONPATH=. python -m billi.replay_cli examples/billi-envelope.json --compact` or `sh scripts/smoke_replay_example.sh`; this is a simulator-only smoke path and does not claim CI or hardware execution.
 
 - Offline replay example regression fixture: `backend/tests/test_example_envelope.py` validates the checked-in envelope, checksum marker, and deterministic simulator shape without hardware or provider access.
+
+- CI smoke coverage: backend workflow now executes the checked-in offline replay envelope through `billi.replay_cli`; this verifies the documented fixture path in CI without claiming hardware connectivity.
