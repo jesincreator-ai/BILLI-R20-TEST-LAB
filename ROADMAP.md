@@ -33,3 +33,4 @@ A demo intent response is not a full language model. An empty or unconfigured kn
 - [x] File/stdin replay entrypoint with deterministic JSON output and exit categories (input, validation, runtime)
 - [x] Checked-in example envelope and dependency-free offline replay smoke command (simulation-only)
 - [x] Regression test validates the checked-in example envelope checksum and simulator timeline shape
+- [x] CI workflow executes the checked-in offline replay fixture through the dependency-light CLI smoke path
